@@ -1,6 +1,6 @@
 ---
 name: pharo-review
-description: Use when the user wants to review a pull request or a branch of a Pharo project in a running image. Small pull requests are only reported; big ones are grouped into a tree of what they do and opened in the CodeReview tool, where the user reviews on their own and exports notes as Markdown that the agent then works through one at a time.
+description: Use when the user wants to review a pull request or a branch of a Pharo project in a running image. Every change is reviewed: it is grouped into a tree of what it does and opened in the CodeReview tool, where the user reviews on their own and exports notes as Markdown that the agent then works through one at a time.
 ---
 
 # Reviewing a Pharo pull request
@@ -17,15 +17,11 @@ Metacello new
 
 Give the review the pull request title (`review pullRequestTitle: '...'`, which names the window and the export) and its description, drafted or taken from GitHub (`review description: '...'`). The tool shows the description, editable, in its Pull request tab, and the Markdown export carries it under "Pull request description". Use the exported text as the pull request body, or to update an open one (`gh pr edit --body-file`).
 
-## 1. Size it
+## 1. Review every change
 
-Count the lines added and removed between the base commit and the branch:
-`(CRReview repository: '<name>' from: '<base>' to: 'HEAD') lineCount`.
+Every change goes through the tool before it is pushed, whatever its size. Never skip it because a change is small.
 
-- **Under 300 lines: small.** Say it is small, with the count, and wait for instructions. Do nothing else.
-- **300 or more: big.** Go on.
-
-The threshold is a starting point; the user refines it.
+A small change (about 30 items or fewer) needs no splitting: one part, named as a task, is enough.
 
 ## 2. Group the changes into a tree
 
@@ -34,6 +30,7 @@ A big pull request usually does several things. Build a tree of them, top-down:
 - **Parts:** each thing the pull request does, with a one-line summary of its purpose, in plain words. Split a part into sub-parts while it still does more than one thing.
 - **Changes** are the leaves: methods, class definitions and files, added, removed or changed, of any kind (code, tests, removals).
 - **Name every part as a task, with a verb, saying what was done:** "Add the resolution model", not "Resolution objects"; "Change MetacelloScriptEngine", not "MetacelloScriptEngine". Groups by protocol too: "Walk and select versions (resolving)", not "resolving".
+- **Never name a part only after a class, a protocol or a letter range** ("Morph", "private", "accessing a–f"), even for mechanical splits (`groupBy:`). Every part says what its changes do: "Move the halo handles' drag and resize code", not "HaloMorph". After `groupBy:`, rename each generated part with `name:` and give it a summary.
 - **Say why** in each part's summary, from the commits and from what you know beyond them: the conversation, your memory of the project, earlier decisions and review notes. Changes show the messages of the commits that touched them on their own; when you know more about why a change was made than its commits say, add it: `(review changeNamed: 'Foo>>bar') why: '...'`. Write only what you know, never a guess.
 - **Keep splitting until each part is manageable: no more than about 30 items** (sub-parts and changes). Split by class, by method protocol, or by meaning when a theme cuts across classes (for example "printing fixes" for many `printOn:` changes). `part groupBy: [ :change | key ]` does the mechanical splits.
 - **Keep a class's methods together** unless they really belong to different things the pull request does; a reviewer reading one class in two places thinks they see duplicates.
@@ -60,7 +57,7 @@ review checkComplete.  "no change outside the tree, no empty part"
 
 ## 3. Open the tool
 
-Before opening, always set the review's description to the draft PR description (`review description: '...'`), written in the PR style of the coding skill, so the user reviews the PR text with the code. Do it for every review that will become a PR, including small ones opened on request.
+Before opening, always set the review's description to the draft PR description (`review description: '...'`), written in the PR style of the coding skill, so the user reviews the PR text with the code. Do it for every review that will become a PR.
 
 `review open` (refused while a change is unfiled or a part is empty). Tell the user it is open, in one line. Don't describe how the tree is split: they see it in the tool. Keep the review in a global (`Smalltalk at: #MyReview put: review`) so later scripts can change and reopen it.
 
@@ -80,6 +77,6 @@ After acting on the notes, the next review covers only the new commits:
 
 1. List the commits added since the commit the last review ended at (its title names it), with their messages.
 2. **Agree the list with the user explicitly** before building anything: they may add, drop or regroup commits.
-3. Build a review of that range only (`CRReview repository: … from: <last reviewed commit> to: <last agreed commit>`), grouped as usual (small ones are still just reported), and open it.
+3. Build a review of that range only (`CRReview repository: … from: <last reviewed commit> to: <last agreed commit>`), grouped as usual, and open it.
 
 If the history before that commit was rewritten (rebase, fixup), say so and agree with the user on the commit to start from.
