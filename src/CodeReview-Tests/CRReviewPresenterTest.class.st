@@ -147,6 +147,17 @@ CRReviewPresenterTest >> testChangesHaveAnIconForTheirKind [
 ]
 
 { #category : 'tests' }
+CRReviewPresenterTest >> testExpandingAndCollapsingKeepTheSelection [
+
+	self select: part.
+
+	presenter expandSelected.
+	self assert: presenter tree selectedItem identicalTo: part.
+	presenter collapseSelected.
+	self assert: presenter tree selectedItem identicalTo: part
+]
+
+{ #category : 'tests' }
 CRReviewPresenterTest >> testGroupingByNotesListsOnlyTheItemsWithANote [
 	change note: 'Why?'.
 	presenter groupByList selectItem: 'Notes'.
@@ -205,6 +216,52 @@ CRReviewPresenterTest >> testMarkAllAsReviewed [
 ]
 
 { #category : 'tests' }
+CRReviewPresenterTest >> testMarkReviewedAndSelectNextMarksAndPassesToTheNextChange [
+
+	| second |
+	second := self addedMethod: #zork in: 'A'.
+	review := CRReview title: 'pr' changes: {
+			          change.
+			          second }.
+	part := review part: 'Code' summary: 'The code'.
+	part addAll: {
+			change.
+			second }.
+	presenter := CRReviewPresenter on: review.
+	self select: change.
+
+	presenter markReviewedAndSelectNext.
+
+	self
+		assert: change isReviewed;
+		assert: presenter tree selectedItem identicalTo: second
+]
+
+{ #category : 'tests' }
+CRReviewPresenterTest >> testMarkReviewedAndSelectNextOnAPartDoesNothing [
+
+	self select: part.
+
+	presenter markReviewedAndSelectNext.
+
+	self
+		deny: part isReviewed;
+		assert: presenter tree selectedItem identicalTo: part
+]
+
+{ #category : 'tests' }
+CRReviewPresenterTest >> testMarkReviewedAndSelectNextOnTheLastChangeStaysOnIt [
+
+	self select: change.
+
+	presenter markReviewedAndSelectNext.
+
+	self
+		assert: change isReviewed;
+		assert: presenter tree selectedItem identicalTo: change
+]
+
+{ #category : 'tests' }
 CRReviewPresenterTest >> testMovedCodeIsComparedWithWhereItCameFrom [
 
 	| removal addition |
@@ -247,6 +304,14 @@ CRReviewPresenterTest >> testSelectingAnItemKeepsThePullRequestDescription [
 ]
 
 { #category : 'tests' }
+CRReviewPresenterTest >> testSelectingAnItemOpensTheItemTab [
+
+	self select: change.
+
+	self assert: presenter tabs selectedPage title equals: 'Item'
+]
+
+{ #category : 'tests' }
 CRReviewPresenterTest >> testSelectingAnotherItemKeepsTheFirstOnesNote [
 
 	self select: change.
@@ -256,6 +321,17 @@ CRReviewPresenterTest >> testSelectingAnotherItemKeepsTheFirstOnesNote [
 	self
 		assert: change note equals: 'Why?';
 		assert: part note equals: ''
+]
+
+{ #category : 'tests' }
+CRReviewPresenterTest >> testSpaceTogglesTheReviewedMarkOfTheSelectedItem [
+
+	self select: change.
+
+	presenter toggleReviewedSelected.
+	self assert: change isReviewed.
+	presenter toggleReviewedSelected.
+	self deny: change isReviewed
 ]
 
 { #category : 'tests' }
@@ -276,6 +352,14 @@ CRReviewPresenterTest >> testTheMenuMarksTheSelectedItem [
 		assert: presenter reviewedCheckBox state.
 	presenter markSelected: false.
 	self deny: change isReviewed
+]
+
+{ #category : 'tests' }
+CRReviewPresenterTest >> testTheNoteHasACommandEnterShortcut [
+
+	self assert: (presenter note actions entries anySatisfy: [ :each |
+			 each shortcutKey
+			 = KeyboardKey enter asKeyCombination actionModifier ])
 ]
 
 { #category : 'tests' }
@@ -307,6 +391,17 @@ CRReviewPresenterTest >> testTheReviewedMarkAndTheNoteGoToTheItem [
 		assert: change note equals: 'Why?';
 		assert: part isReviewed;
 		assert: part note equals: ''
+]
+
+{ #category : 'tests' }
+CRReviewPresenterTest >> testTheTreeHasShortcutsToExpandCollapseAndMarkReviewed [
+
+	self assert:
+		((presenter tree actions entries collect: [ :each |
+			  each shortcutKey ]) includesAll: {
+				 KeyboardKey right asKeyCombination.
+				 KeyboardKey left asKeyCombination.
+				 KeyboardKey space asKeyCombination })
 ]
 
 { #category : 'tests' }
