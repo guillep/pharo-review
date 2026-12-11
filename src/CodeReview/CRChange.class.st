@@ -237,6 +237,13 @@ CRChange >> isSetter: aMethodNode [
 ]
 
 { #category : 'testing' }
+CRChange >> isShownWithItsMove [
+	"A removed change whose code moved to other changes: they show it, as Moved from, with their code compared to mine. A changed origin keeps its own diff, so it stays listed"
+
+	^ kind = #removed and: [ self destinations isNotEmpty ]
+]
+
+{ #category : 'testing' }
 CRChange >> isTest [
 	"Whether I change a test class"
 

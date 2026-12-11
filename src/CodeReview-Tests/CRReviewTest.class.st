@@ -132,6 +132,37 @@ CRReviewTest >> testAChangeShowsTheWhyOfTheAgentBeforeItsCommits [
 ]
 
 { #category : 'tests' }
+CRReviewTest >> testAChangedMethodStaysListedNextToWhatWasExtractedFromIt [
+
+	| origin extracted part |
+	origin := self
+		          method: #build
+		          kind: #changed
+		          from: 'build
+' , self groupBody
+		          to: 'build
+	^ self make'.
+	extracted := self
+		             method: #make
+		             kind: #added
+		             from: nil
+		             to: 'make
+' , self groupBody.
+	extracted movedFrom: origin.
+	review := CRReview title: 'pr' changes: {
+		          origin.
+		          extracted }.
+	part := review part: 'Extract make' summary: ''.
+	part addAll: {
+		origin.
+		extracted }.
+
+	self assert: part children asArray equals: {
+		origin.
+		extracted }
+]
+
+{ #category : 'tests' }
 CRReviewTest >> testACompleteReviewChecks [
 
 	(review part: 'Code' summary: '') addAll: review changes.
@@ -212,6 +243,36 @@ CRReviewTest >> testAPartMarkedReviewedMarksItsChildren [
 		assert: changed isReviewed.
 	part reviewed: false.
 	self deny: added isReviewed
+]
+
+{ #category : 'tests' }
+CRReviewTest >> testARemovedMethodIsShownOnlyWithItsMove [
+
+	| removed moved part |
+	removed := self
+		           method: #create
+		           kind: #removed
+		           from: 'create
+' , self groupBody
+		           to: nil.
+	moved := self
+		         method: #make
+		         kind: #added
+		         from: nil
+		         to: 'make
+' , self groupBody.
+	moved movedFrom: removed.
+	review := CRReview title: 'pr' changes: {
+		          removed.
+		          moved }.
+	part := review part: 'Rename create' summary: ''.
+	part addAll: {
+		removed.
+		moved }.
+
+	self
+		assert: part children asArray equals: { moved };
+		assert: review unfiled isEmpty
 ]
 
 { #category : 'tests' }

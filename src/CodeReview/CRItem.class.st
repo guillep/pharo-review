@@ -84,6 +84,13 @@ CRItem >> isReviewed [
 ]
 
 { #category : 'testing' }
+CRItem >> isShownWithItsMove [
+	"Whether the tree lists me only through the changes my code moved to"
+
+	^ false
+]
+
+{ #category : 'testing' }
 CRItem >> isWordList [
 
 	^ false

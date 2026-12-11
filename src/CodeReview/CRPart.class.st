@@ -69,8 +69,9 @@ CRPart >> childReviewed: aBoolean [
 
 { #category : 'accessing' }
 CRPart >> children [
+	"My sub-parts and changes as the tree lists them. A removed change shown with its move is still mine (see allChanges), so the review stays complete"
 
-	^ children
+	^ children reject: [ :each | each isShownWithItsMove ]
 ]
 
 { #category : 'accessing' }
